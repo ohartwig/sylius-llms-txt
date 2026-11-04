@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-namespace KohSyliusLlmsTxtTests\Hygiene;
+namespace Koh\SyliusLlmsTxt\Tests\Hygiene;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
