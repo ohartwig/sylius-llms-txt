@@ -1,3 +1,9 @@
+## [1.1.49](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.48...v1.1.49) (2026-11-17)
+
+### :repeat: Chores
+
+* **deps:** update composer packages ([a49fa45](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/a49fa455334dee8ddee4e5cdeb2876285733f1d3))
+
 ## [1.1.48](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.47...v1.1.48) (2026-11-17)
 
 ### :bug: Fixes
