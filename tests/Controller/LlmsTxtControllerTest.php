@@ -76,7 +76,7 @@ final class LlmsTxtControllerTest extends TestCase
     /** The store is read first: the whole point of caching the short document. */
     public function testIndexServesTheCachedDocumentWithoutRegenerating(): void
     {
-        $this->store()->put('koh_llms_txt.WEB_DE.de_DE', "# From the cache\n");
+        $this->store()->put($this->key('koh_llms_txt', 'WEB_DE', 'de_DE'), "# From the cache\n");
 
         $response = $this->controller()->index(new Request());
 
@@ -87,7 +87,7 @@ final class LlmsTxtControllerTest extends TestCase
     {
         $this->controller()->index(new Request());
 
-        self::assertNotNull($this->store()->find('koh_llms_txt.WEB_DE.de_DE'));
+        self::assertNotNull($this->store()->find($this->key('koh_llms_txt', 'WEB_DE', 'de_DE')));
     }
 
     /**
@@ -99,13 +99,13 @@ final class LlmsTxtControllerTest extends TestCase
         $this->controller()->index(new Request());
         $this->controller(channelCode: 'WEB_AT', channelName: 'Tenant B Shop', localeCode: 'de_AT')->index(new Request());
 
-        self::assertStringContainsString('Tenant A Shop', (string) $this->store()->find('koh_llms_txt.WEB_DE.de_DE'));
-        self::assertStringContainsString('Tenant B Shop', (string) $this->store()->find('koh_llms_txt.WEB_AT.de_AT'));
+        self::assertStringContainsString('Tenant A Shop', (string) $this->store()->find($this->key('koh_llms_txt', 'WEB_DE', 'de_DE')));
+        self::assertStringContainsString('Tenant B Shop', (string) $this->store()->find($this->key('koh_llms_txt', 'WEB_AT', 'de_AT')));
     }
 
     public function testFullServesTheDumpedDocumentAsMarkdown(): void
     {
-        $this->store()->put('koh_llms_full.WEB_DE.de_DE', "# Tenant A Shop\n\n## Products\n");
+        $this->store()->put($this->key('koh_llms_full', 'WEB_DE', 'de_DE'), "# Tenant A Shop\n\n## Products\n");
 
         $response = $this->controller()->full(new Request());
 
@@ -135,14 +135,14 @@ final class LlmsTxtControllerTest extends TestCase
     {
         $this->controller()->full(new Request());
 
-        self::assertNull($this->store()->find('koh_llms_full.WEB_DE.de_DE'));
-        self::assertNotNull($this->store()->find('koh_llms_txt.WEB_DE.de_DE'));
+        self::assertNull($this->store()->find($this->key('koh_llms_full', 'WEB_DE', 'de_DE')));
+        self::assertNotNull($this->store()->find($this->key('koh_llms_txt', 'WEB_DE', 'de_DE')));
     }
 
     /** A dumped full document belongs to one channel only. */
     public function testFullDoesNotServeAnotherChannelsDump(): void
     {
-        $this->store()->put('koh_llms_full.WEB_AT.de_AT', "# Tenant B Shop\n\n## Products\n");
+        $this->store()->put($this->key('koh_llms_full', 'WEB_AT', 'de_AT'), "# Tenant B Shop\n\n## Products\n");
 
         $response = $this->controller()->full(new Request());
 
@@ -175,5 +175,17 @@ final class LlmsTxtControllerTest extends TestCase
             $factory,
             new AgentJsonResponder(),
         );
+    }
+
+    /**
+     * The key a document is stored under. It comes from AgentContext::cacheKey()
+     * and includes a hash of the base URL, so tests must not spell it out.
+     */
+    private function key(string $prefix, string $channelCode, string $locale): string
+    {
+        $channel = $this->createMock(ChannelInterface::class);
+        $channel->method('getCode')->willReturn($channelCode);
+
+        return (new AgentContext($channel, 'https://shop.example.com', $locale, [$locale]))->cacheKey($prefix);
     }
 }
