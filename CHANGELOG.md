@@ -1,3 +1,13 @@
+## [1.1.48](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.47...v1.1.48) (2026-11-17)
+
+### :bug: Fixes
+
+* **composer:** point homepage at the package page ([283f58c](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/283f58c1cdebfa95e1b7b25247aff62df9fb41bc))
+
+### :white_check_mark: Tests
+
+* derive cache keys through AgentContext::cacheKey() ([35ab6e0](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/35ab6e0afcfbb6a44def3f4ae7eb7cbb12bd6eb3))
+
 ## [1.1.47](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.46...v1.1.47) (2026-10-30)
 
 ### :repeat: Chores
