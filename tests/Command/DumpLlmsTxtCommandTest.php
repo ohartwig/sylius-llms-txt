@@ -46,8 +46,8 @@ final class DumpLlmsTxtCommandTest extends TestCase
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
 
-        self::assertArrayHasKey('koh_llms_txt.WEB_DE.de_DE', $this->pool->values);
-        self::assertArrayHasKey('koh_llms_txt.WEB_AT.de_AT', $this->pool->values);
+        self::assertArrayHasKey($this->key('koh_llms_txt', 'WEB_DE', 'de_DE'), $this->pool->values);
+        self::assertArrayHasKey($this->key('koh_llms_txt', 'WEB_AT', 'de_AT'), $this->pool->values);
         self::assertStringContainsString('Generated for 2 channel(s).', $tester->getDisplay());
     }
 
@@ -56,16 +56,16 @@ final class DumpLlmsTxtCommandTest extends TestCase
     {
         $this->tester([$this->channel('WEB_DE', 'Tenant A Shop'), $this->channel('WEB_AT', 'Tenant B Shop')])->execute([]);
 
-        self::assertStringContainsString('# Tenant A Shop', (string) $this->pool->values['koh_llms_txt.WEB_DE.de_DE']);
-        self::assertStringContainsString('# Tenant B Shop', (string) $this->pool->values['koh_llms_txt.WEB_AT.de_AT']);
+        self::assertStringContainsString('# Tenant A Shop', (string) $this->pool->values[$this->key('koh_llms_txt', 'WEB_DE', 'de_DE')]);
+        self::assertStringContainsString('# Tenant B Shop', (string) $this->pool->values[$this->key('koh_llms_txt', 'WEB_AT', 'de_AT')]);
     }
 
     public function testBothDocumentsAreWrittenPerChannel(): void
     {
         $this->tester([$this->channel('WEB_DE', 'Tenant A Shop')], products: 2)->execute([]);
 
-        self::assertStringNotContainsString('## Products', (string) $this->pool->values['koh_llms_txt.WEB_DE.de_DE']);
-        self::assertStringContainsString('## Products', (string) $this->pool->values['koh_llms_full.WEB_DE.de_DE']);
+        self::assertStringNotContainsString('## Products', (string) $this->pool->values[$this->key('koh_llms_txt', 'WEB_DE', 'de_DE')]);
+        self::assertStringContainsString('## Products', (string) $this->pool->values[$this->key('koh_llms_full', 'WEB_DE', 'de_DE')]);
     }
 
     /**
@@ -77,8 +77,8 @@ final class DumpLlmsTxtCommandTest extends TestCase
     {
         $this->tester([$this->channel('WEB_DE', 'Tenant A Shop')], products: 1)->execute([]);
 
-        self::assertSame(86400, $this->pool->lifetimes['koh_llms_full.WEB_DE.de_DE']);
-        self::assertSame(3600, $this->pool->lifetimes['koh_llms_txt.WEB_DE.de_DE']);
+        self::assertSame(86400, $this->pool->lifetimes[$this->key('koh_llms_full', 'WEB_DE', 'de_DE')]);
+        self::assertSame(3600, $this->pool->lifetimes[$this->key('koh_llms_txt', 'WEB_DE', 'de_DE')]);
     }
 
     public function testOneChannelCanBeSelectedByCode(): void
@@ -90,8 +90,8 @@ final class DumpLlmsTxtCommandTest extends TestCase
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--channel' => 'WEB_AT']));
 
-        self::assertArrayHasKey('koh_llms_txt.WEB_AT.de_AT', $this->pool->values);
-        self::assertArrayNotHasKey('koh_llms_txt.WEB_DE.de_DE', $this->pool->values);
+        self::assertArrayHasKey($this->key('koh_llms_txt', 'WEB_AT', 'de_AT'), $this->pool->values);
+        self::assertArrayNotHasKey($this->key('koh_llms_txt', 'WEB_DE', 'de_DE'), $this->pool->values);
         self::assertStringContainsString('Generated for 1 channel(s).', $tester->getDisplay());
     }
 
@@ -115,7 +115,7 @@ final class DumpLlmsTxtCommandTest extends TestCase
         $tester = $this->tester([$this->channel('WEB_DE', 'Tenant A Shop')]);
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--channel' => '']));
-        self::assertArrayHasKey('koh_llms_txt.WEB_DE.de_DE', $this->pool->values);
+        self::assertArrayHasKey($this->key('koh_llms_txt', 'WEB_DE', 'de_DE'), $this->pool->values);
     }
 
     public function testPrintWritesTheDocumentAndStoresNothing(): void
@@ -217,5 +217,17 @@ final class DumpLlmsTxtCommandTest extends TestCase
         $channel->method('getName')->willReturn($name);
 
         return $channel;
+    }
+
+    /**
+     * The key a document is stored under. It comes from AgentContext::cacheKey()
+     * and includes a hash of the base URL, so tests must not spell it out.
+     */
+    private function key(string $prefix, string $channelCode, string $locale): string
+    {
+        $channel = $this->createMock(ChannelInterface::class);
+        $channel->method('getCode')->willReturn($channelCode);
+
+        return (new AgentContext($channel, 'https://shop.example.com', $locale, [$locale]))->cacheKey($prefix);
     }
 }
