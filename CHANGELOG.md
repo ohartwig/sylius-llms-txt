@@ -1,3 +1,9 @@
+## [1.1.50](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.49...v1.1.50) (2026-11-20)
+
+### :repeat: Chores
+
+* **deps:** update dependency phpstan/phpstan to ^2.3.7 ([50e94ce](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/50e94ce08c3ca30dcbbd78fbd2366d8e047a9799))
+
 ## [1.1.49](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.48...v1.1.49) (2026-11-17)
 
 ### :repeat: Chores
