@@ -1,3 +1,9 @@
+## [1.1.51](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.50...v1.1.51) (2026-11-25)
+
+### :repeat: Chores
+
+* **deps:** update dependency symfony/cache to ^7.4.24 ([425fddb](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/425fddbde2bf2f8fc988303cb782efbcf602231c))
+
 ## [1.1.50](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.49...v1.1.50) (2026-11-20)
 
 ### :repeat: Chores
