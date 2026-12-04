@@ -1,3 +1,10 @@
+## [1.1.53](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.52...v1.1.53) (2026-12-04)
+
+### :repeat: Chores
+
+* **deps:** update dependency phpstan/extension-installer to ^1.4.4 ([dd1e197](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/dd1e1973867bfbaca0ae6f71404fdcec2488e98c))
+* **deps:** allow PHPUnit 13 beside 11.5 ([e2ae91d](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/e2ae91df654ec4a15a90636aaf031329c7c89791))
+
 ## [1.1.52](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.51...v1.1.52) (2026-11-28)
 
 ### :repeat: Chores
