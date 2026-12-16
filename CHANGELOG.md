@@ -1,3 +1,15 @@
+## [1.1.56](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.55...v1.1.56) (2026-12-16)
+
+### :white_check_mark: Tests
+
+* **security:** AUD-053 F01 — fix the hygiene test namespace (PSR-4) ([6c09559](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/6c09559012f1e503559978c7802fcad41498f580))
+* **security:** AUD-053 F01 — add the customer-name hygiene test ([50984dd](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/50984dd4fc089a330e735d1234a15ba940c0c910))
+* use placeholder shop names instead of a tenant's name ([c94c4d3](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/c94c4d38ae8f5933d58b03c72471ac5eb2b9a1a2))
+
+### :repeat: Chores
+
+* **deps:** update dependency symfony/cache to ^7.4.27 [security] ([e5eed83](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/e5eed8383e955c49b55085fe73b060bc95866e84))
+
 ## [1.1.55](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.54...v1.1.55) (2026-12-11)
 
 ### :repeat: Chores
