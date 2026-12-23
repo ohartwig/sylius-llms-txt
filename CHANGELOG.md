@@ -1,3 +1,14 @@
+## [1.1.57](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.56...v1.1.57) (2026-12-23)
+
+### :repeat: Continuous Integrations
+
+* rewrite the old tenant name in the mirrored history ([ad9c742](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/ad9c742e52f7907f0cdc7826ffe7fd5f829dbd17))
+* GitHub token for the mirror from OpenBao ([000da47](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/000da47a0d546116d22ea1bdfa4f994669be1d51))
+
+### :repeat: Chores
+
+* **deps:** update dependency phpstan/phpstan to ^2.4.1 ([8411f30](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/8411f30c9f224ea887a0e1d8f053a82bef5ba018))
+
 ## [1.1.56](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.55...v1.1.56) (2026-12-16)
 
 ### :white_check_mark: Tests
