@@ -55,11 +55,13 @@ final class LlmsTxtController
     {
         $context = $this->contextFactory->create();
 
-        // Without the generator wired (an older service definition), the
-        // short document, as before: the link in llms.txt must not dangle.
+        // Without the generator wired (an older service definition), as
+        // before: a dumped document, else the short one, so the link in
+        // llms.txt does not dangle.
         $full = $this->fullGenerator;
         if (null === $full) {
-            $body = $this->store->get($context->cacheKey('koh_llms_txt'), fn (): string => $this->generator->generate($context));
+            $body = $this->store->find($context->cacheKey('koh_llms_full'))
+                ?? $this->store->get($context->cacheKey('koh_llms_txt'), fn (): string => $this->generator->generate($context));
         } else {
             $body = $this->store->get($context->cacheKey('koh_llms_full'), static fn (): string => $full->generate($context));
         }
