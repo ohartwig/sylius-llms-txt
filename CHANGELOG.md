@@ -1,3 +1,10 @@
+## [1.1.58](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.57...v1.1.58) (2026-12-28)
+
+### :bug: Fixes
+
+* keep serving a dumped full document without the generator ([100b69b](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/100b69b6b5f04d235562ed61785a95bb789db171))
+* build llms-full.txt on request, bounded and cached ([408e1d4](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/408e1d49fd002a5baf59cf82de07f73d1dde83c2))
+
 ## [1.1.57](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.56...v1.1.57) (2026-12-23)
 
 ### :repeat: Continuous Integrations
