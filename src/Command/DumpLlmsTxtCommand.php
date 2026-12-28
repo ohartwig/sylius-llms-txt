@@ -23,9 +23,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * Builds llms.txt and llms-full.txt for every enabled channel.
  *
- * Meant for a cron or a post-deploy hook. llms-full.txt exists *only* through
- * this command: it walks the catalogue, which is not work to do inside a
- * request an agent controls.
+ * Optional since 2026-12-28: both documents are also built on the first
+ * request behind the cache (see LlmsTxtController). The command fills the
+ * store of the process it runs in, which is useful where that store is
+ * shared, and `--print` shows a document without storing it.
  */
 #[AsCommand(
     name: 'koh:agent:llms:dump',

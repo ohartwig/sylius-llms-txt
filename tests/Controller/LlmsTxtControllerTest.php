@@ -13,20 +13,24 @@ use Koh\SyliusAgentContracts\Http\AgentJsonResponder;
 use Koh\SyliusAgentContracts\Registry\AgentEndpointRegistry;
 use Koh\SyliusAgentContracts\Registry\LlmsTxtSectionRegistry;
 use Koh\SyliusLlmsTxt\Controller\LlmsTxtController;
+use Koh\SyliusLlmsTxt\Generator\LlmsFullGenerator;
 use Koh\SyliusLlmsTxt\Generator\LlmsTxtGenerator;
 use Koh\SyliusLlmsTxt\Storage\LlmsTxtStore;
 use PHPUnit\Framework\TestCase;
 use Sylius\Component\Core\Model\ChannelInterface;
+use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\ProductTranslationInterface;
+use Sylius\Component\Core\Repository\ProductRepositoryInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The controller is where the two documents differ in kind: llms.txt is
- * generated on demand behind a cache, llms-full.txt is only ever read from the
- * store because building it walks the whole catalogue. Getting that backwards
- * hands an agent a way to make the shop do expensive work on request, so the
- * asymmetry is worth pinning down.
+ * Both documents are generated on demand behind the store's cache. The
+ * expanded one is bounded by LlmsFullGenerator (product count and byte
+ * budget); what is pinned down here is that a request builds it at most once
+ * per channel, locale and TTL, so an agent cannot make the shop walk the
+ * catalogue on every request.
  */
 final class LlmsTxtControllerTest extends TestCase
 {
@@ -114,29 +118,46 @@ final class LlmsTxtControllerTest extends TestCase
     }
 
     /**
-     * The documented reason there is no 404 here: llms.txt links to
-     * llms-full.txt, and until the dump command has run that link would dangle.
-     * An agent asking for the expanded form still gets something usable.
+     * On a miss the expanded document is built, with the products, and stored
+     * under the full key: before 2026-12-28 it was served from the store only,
+     * and a shop whose dump never reached the answering pod served the short
+     * document as its "full" one.
      */
-    public function testFullFallsBackToTheShortDocumentWhenNothingWasDumped(): void
+    public function testFullIsBuiltOnAMissAndCarriesTheProducts(): void
+    {
+        $response = $this->controller(products: 2)->full(new Request());
+
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        self::assertSame('text/markdown; charset=utf-8', $response->headers->get('Content-Type'));
+        self::assertStringContainsString('# Tenant A Shop', (string) $response->getContent());
+        self::assertStringContainsString('## Products', (string) $response->getContent());
+        self::assertStringContainsString('### Produkt 2', (string) $response->getContent());
+        self::assertNotNull($this->store()->find($this->key('koh_llms_full', 'WEB_DE', 'de_DE')));
+    }
+
+    /** At most one catalogue query per channel, locale and TTL, whatever the request rate. */
+    public function testFullQueriesTheCatalogueOnlyOnceWhileCached(): void
+    {
+        $controller = $this->controller(products: 2, expectedQueries: 1);
+
+        $first = (string) $controller->full(new Request())->getContent();
+        $second = (string) $controller->full(new Request())->getContent();
+
+        self::assertSame($first, $second);
+    }
+
+    /**
+     * Without the generator wired (an older service definition) the short
+     * document is served, as before: the link in llms.txt must not dangle.
+     */
+    public function testWithoutTheGeneratorFullFallsBackToTheShortDocument(): void
     {
         $response = $this->controller()->full(new Request());
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertStringContainsString('# Tenant A Shop', (string) $response->getContent());
         self::assertStringNotContainsString('## Products', (string) $response->getContent());
-    }
-
-    /**
-     * The expanded document is never built inside a request. Falling back must
-     * reach for the short document's cache key, not generate a full one.
-     */
-    public function testTheFallbackDoesNotPopulateTheFullDocumentKey(): void
-    {
-        $this->controller()->full(new Request());
-
         self::assertNull($this->store()->find($this->key('koh_llms_full', 'WEB_DE', 'de_DE')));
-        self::assertNotNull($this->store()->find($this->key('koh_llms_txt', 'WEB_DE', 'de_DE')));
     }
 
     /** A dumped full document belongs to one channel only. */
@@ -159,6 +180,8 @@ final class LlmsTxtControllerTest extends TestCase
         string $channelCode = 'WEB_DE',
         string $channelName = 'Tenant A Shop',
         string $localeCode = 'de_DE',
+        ?int $products = null,
+        ?int $expectedQueries = null,
     ): LlmsTxtController {
         $channel = $this->createMock(ChannelInterface::class);
         $channel->method('getCode')->willReturn($channelCode);
@@ -169,12 +192,35 @@ final class LlmsTxtControllerTest extends TestCase
         $factory = $this->createMock(AgentContextFactoryInterface::class);
         $factory->method('create')->willReturn($context);
 
-        return new LlmsTxtController(
-            new LlmsTxtGenerator(new LlmsTxtSectionRegistry([]), new AgentEndpointRegistry([])),
-            $this->store(),
-            $factory,
-            new AgentJsonResponder(),
-        );
+        $generator = new LlmsTxtGenerator(new LlmsTxtSectionRegistry([]), new AgentEndpointRegistry([]));
+        $full = null;
+        if (null !== $products) {
+            $repository = $this->createMock(ProductRepositoryInterface::class);
+            $expectation = null === $expectedQueries ? $repository->expects(self::any()) : $repository->expects(self::exactly($expectedQueries));
+            $expectation->method('findLatestByChannel')->willReturn($this->products($products));
+            $full = new LlmsFullGenerator($generator, $repository);
+        }
+
+        return new LlmsTxtController($generator, $this->store(), $factory, new AgentJsonResponder(), $full);
+    }
+
+    /** @return list<ProductInterface> */
+    private function products(int $count): array
+    {
+        $products = [];
+        for ($i = 1; $i <= $count; ++$i) {
+            $translation = $this->createMock(ProductTranslationInterface::class);
+            $translation->method('getName')->willReturn('Produkt '.$i);
+            $translation->method('getSlug')->willReturn('produkt-'.$i);
+            $translation->method('getShortDescription')->willReturn('Beschreibung '.$i);
+
+            $product = $this->createMock(ProductInterface::class);
+            $product->method('getTranslation')->willReturn($translation);
+            $product->method('getCode')->willReturn('CODE-'.$i);
+            $products[] = $product;
+        }
+
+        return $products;
     }
 
     /**
