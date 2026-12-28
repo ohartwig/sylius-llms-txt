@@ -71,13 +71,22 @@ bin/console koh:agent:llms:dump -c WEB_DE
 bin/console koh:agent:llms:dump --print  # to stdout, stores nothing
 ```
 
-`/llms.txt` is generated on demand behind a cache, so it works without the
-command. **`/llms-full.txt` is only ever served from the store**: it walks the
-catalogue, which is not work to do inside a request an agent controls. Until the
-command has run, `/llms-full.txt` serves the short document rather than 404 —
-the link in `llms.txt` should not dangle.
+Both documents are generated on demand behind the store's cache (`ttl`,
+default one hour), so they work without the command. The command fills the
+store of the process it runs in; it is optional, and `--print` is the quick
+way to look at a document.
 
-Run it from cron or a post-deploy hook.
+**Why `/llms-full.txt` is built on request since 2026-12-28.** It used to be
+served from the store only, filled by this command, so that no request could
+make the shop walk the catalogue. That rule assumed a process that runs the
+dump where the answering pod reads. On our platform the shop scales to zero,
+the store is the per-pod `cache.app`, and caches are not prewarmed (owner
+decision, `no-cache-prewarming` in the handbook): the dump never reached the
+pod that answers, and every shop served the short document as its "full" one.
+The build is bounded instead, by `full.max_products` and `full.max_bytes`, and
+cached, so a request costs at most one bounded product query per pod, channel,
+locale and TTL. An older service definition without the full generator still
+serves the short document, as before.
 
 ## Adding your own sections
 

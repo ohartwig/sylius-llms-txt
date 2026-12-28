@@ -62,6 +62,7 @@ return static function (ContainerConfigurator $container): void {
             service(LlmsTxtStore::class),
             service(AgentContextFactoryInterface::class),
             service(AgentJsonResponder::class),
+            service(LlmsFullGenerator::class),
         ])
         ->public()
         ->tag('controller.service_arguments');
