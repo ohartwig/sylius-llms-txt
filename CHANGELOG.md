@@ -1,3 +1,13 @@
+## [1.1.59](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.58...v1.1.59) (2026-12-31)
+
+### :repeat: Continuous Integrations
+
+* rewrite the tenant slug in commit messages on GitHub export ([294fffb](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/294fffb89a8d8eb70f05f783d92eef974fed1b60))
+
+### :repeat: Chores
+
+* **deps:** update dependency symfony/cache to ^7.4.28 ([5aa3abc](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/commit/5aa3abc3d4c742c6ccdfa82bba7c664368105a00))
+
 ## [1.1.58](https://git.ole-hartwig.eu/ai-ready-platform/platform/sylius-llms-txt/compare/v1.1.57...v1.1.58) (2026-12-28)
 
 ### :bug: Fixes
